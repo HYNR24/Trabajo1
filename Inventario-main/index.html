@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SISTEMA INVENRTARIO</title>
+<style>
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 40px;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+/* Estilización de Inputs y botones */
+input {
+    margin: 8px 0;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    transition: border-color 0.3s ease;
+    outline: none;
+}
+
+input:focus {
+    border-color: #fd1414; /* Usando tu color de marca */
+    box-shadow: 0 0 0 2px rgba(253, 20, 20, 0.1);
+}
+
+button {
+    margin: 8px;
+    padding: 10px 20px;
+    background-color: #fd1414;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+button:hover {
+    background-color: #d10f0f;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Rediseño de la Tabla */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 25px;
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background-color: #fd1414;
+    color: white;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* Efecto cebra para las filas */
+tr:nth-child(even) {
+    background-color: #fffafa;
+}
+
+/* Hover en las filas para mejor lectura */
+tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Eliminar borde de la última fila */
+tr:last-child td {
+    border-bottom: none;
+}
+</style>
+</head>
+<body>
+
+<h2>Mini Sistema de Inventario</h2>
+
+<!-- FORMULARIO -->
+<input type="text" id="producto" placeholder="Nombre producto">
+<input type="number" id="cantidad" placeholder="Cantidad">
+
+<button onclick="entrada()">Entrada</button>
+<button onclick="salida()">Salida</button>
+
+<h3>Inventario Actual</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Stock</th>
+        </tr>
+    </thead>
+    <tbody id="tablaInventario"></tbody>
+</table>
+
+<h3>Historial de Movimientos</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Tipo</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+        </tr>
+    </thead>
+    <tbody id="historial"></tbody>
+</table>
+
+<script>
+let inventario = {};
+let movimientos = [];
+
+function actualizarTablas(){
+    let tabla = document.getElementById("tablaInventario");
+    tabla.innerHTML = "";
+
+    for(let producto in inventario){
+        tabla.innerHTML += `
+        <tr>
+            <td>${producto}</td>
+            <td>${inventario[producto]}</td>
+        </tr>`;
+    }
+
+    let historial = document.getElementById("historial");
+    historial.innerHTML = "";
+
+    movimientos.forEach(m => {
+        historial.innerHTML += `
+        <tr>
+            <td>${m.tipo}</td>
+            <td>${m.producto}</td>
+            <td>${m.cantidad}</td>
+        </tr>`;
+    });
+}
+
+function entrada(){
+    let producto = document.getElementById("producto").value;
+    let cantidad = parseInt(document.getElementById("cantidad").value);
+
+    if(!producto || cantidad <= 0) return;
+
+    if(!inventario[producto]) inventario[producto]=0;
+
+    inventario[producto] += cantidad;
+
+    movimientos.push({
+        tipo:"Entrada",
+        producto:producto,
+        cantidad:cantidad
+    });
+
+    actualizarTablas();
+}
+
+function salida(){
+    let producto = document.getElementById("producto").value;
+    let cantidad = parseInt(document.getElementById("cantidad").value);
+
+    if(!producto || cantidad <= 0) return;
+
+    if(!inventario[producto] || inventario[producto] < cantidad){
+        alert("No hay suficiente stock");
+        return;
+    }
+
+    inventario[producto] -= cantidad;
+
+    movimientos.push({
+        tipo:"Salida",
+        producto:producto,
+        cantidad:cantidad
+    });
+
+    actualizarTablas();
+}
+</script>
+
+</body>
+</html>
